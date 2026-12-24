@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>학습 앱</title><style>
+:root{color-scheme:light dark}body{margin:0;min-height:100vh;display:grid;place-items:center;background:light-dark(#f3f6f7,#10181b);color:light-dark(#14252b,#e6eef0);font:16px/1.6 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all}
+main{width:min(360px,calc(100% - 32px))}h1{font-size:24px;margin:0 0 8px}input,button{font:inherit;box-sizing:border-box;width:100%;min-height:48px;border-radius:8px;margin-top:10px;padding:0 14px}input{border:1px solid light-dark(#50646b,#a0b3b9);background:light-dark(#fff,#19252a);color:inherit}button{border:0;background:light-dark(#0a5a6b,#6cc7d9);color:light-dark(#fff,#08252c);font-weight:600}
+</style></head><body><main><h1>학습 앱</h1><p id="s" role="status">여는 중입니다.</p><form id="f" hidden><label for="p">암호</label><input id="p" type="password" autocomplete="current-password" autocapitalize="none"><button>열기</button></form></main>
+<script>{
+const $=i=>document.getElementById(i),KEY='studykey';let bin;
+const get=()=>{try{return localStorage.getItem(KEY)}catch(e){return null}},set=v=>{try{v?localStorage.setItem(KEY,v):localStorage.removeItem(KEY)}catch(e){}};
+const ask=m=>{$('s').textContent=m;$('f').hidden=false;$('p').focus()};
+const open_=async pw=>{
+ $('s').textContent='여는 중입니다.';$('f').hidden=true;
+ try{if(!bin){const r=await fetch('app.bin',{cache:'no-cache'});if(!r.ok)throw 0;bin=new Uint8Array(await r.arrayBuffer())}}catch(e){return ask('내용을 받지 못했습니다. 인터넷 연결을 확인하고 다시 열어 주세요.')}
+ let t;try{const b=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+ const k=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:bin.slice(0,16),iterations:600000},b,{name:'AES-GCM',length:256},false,['decrypt']);
+ t=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bin.slice(16,28)},k,bin.slice(28)))}catch(e){set(null);return ask('암호가 맞지 않습니다. 다시 입력해 주세요.')}
+ set(pw);document.open();document.write(t);document.close()};
+$('f').onsubmit=e=>{e.preventDefault();open_($('p').value.trim().toLowerCase())};
+const m=location.hash.match(/^#k=([a-z0-9-]+)$/);if(m)history.replaceState(null,'',location.pathname);
+const k=m?m[1]:get();k?open_(k):ask('암호를 입력하면 열립니다.');
+}</script></body></html>
