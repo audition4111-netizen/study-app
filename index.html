@@ -16,6 +16,6 @@ const open_=async pw=>{
  t=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bin.slice(16,28)},k,bin.slice(28)))}catch(e){set(null);return ask('암호가 맞지 않습니다. 다시 입력해 주세요.')}
  set(pw);document.open();document.write(t);document.close()};
 $('f').onsubmit=e=>{e.preventDefault();open_($('p').value.trim().toLowerCase())};
-const m=location.hash.match(/^#k=([a-z0-9-]+)$/);if(m)history.replaceState(null,'',location.pathname);
+const m=location.hash.match(/^#k=([a-z0-9-]+)$/);
 const k=m?m[1]:get();k?open_(k):ask('암호를 입력하면 열립니다.');
 }</script></body></html>
